@@ -127,7 +127,7 @@ No environment variables or secrets are needed to run, test or build. `?debug` a
 | --- | --- |
 | `npm test` | 132 of 132 pass |
 | TypeScript, site and relay | Clean |
-| Routes and fallbacks (`routes.mjs`): every device tier, deep link and failure path | 63 of 63 |
+| Routes and fallbacks (`routes.mjs`): every device tier, deep link and failure path | 63 of 63 on the dev server; 62 of 63 on the production build (see limitations) |
 | Portfolio at 8 viewports in Chromium, Firefox and WebKit (`portfolio-sweep.mjs`): overflow, contrast, broken images, keyboard, page errors | 480 of 480 |
 | Missions end to end (`missions.mjs`) | 44 of 44 |
 | Solo racing (`race-solo.mjs`) | 29 of 29 |
@@ -161,6 +161,7 @@ To run the browser QA: `npm i -D playwright`, `npx playwright install chromium f
 - **Untested platforms:** the 3D world is verified in Chromium only. The portfolio is verified in Chromium, Firefox and WebKit engines, but not on real Safari, iOS or Android devices.
 - **Mobile:** phones and narrow windows get the portfolio, not the world. There are no touch flight controls.
 - **Leaderboard trust:** the relay rejects impossible runs, but without accounts a client could still submit a plausible fake time.
+- **Context loss logs an error:** when the WebGL context is lost, the world falls back to the portfolio, offers Try the world again and recovers as intended. In the production build, three.js also logs one uncaught error while the canvas is handed over (React Three Fiber builds a renderer on the lost context). Visitors aren't affected, but `routes.mjs` counts it as a failure.
 - **Flaky start-up in QA:** `missions.mjs` and `race-solo.mjs` have each failed once at start-up and passed on the rerun; the cause isn't known.
 - **QA setup:** the scripts need Playwright installed separately, and some were written on Linux, so expect small path fixes.
 - **Source links:** Meridian ([RamiNairat/meridian](https://github.com/RamiNairat/meridian)) and Archipelago are public; the tracker repository is not, so its case study offers a walkthrough instead of a link. Repository and demo URLs live in `LINKS` in `content.js`. Meridian's data is synthetic, and that's stated on its page.

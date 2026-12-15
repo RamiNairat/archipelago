@@ -466,3 +466,9 @@ Nine scenes recorded with real key presses and no page errors: overview, take-of
   - a leave is seen by the other browser;
   - `#projects` opens the portfolio without a canvas, and every resume link points at the 2026 PDF;
   - no page errors.
+
+## Publication build (December 15, 2026)
+
+- From a clean export and `npm ci`: 132 of 132 unit tests, both type checks, the race check and the build pass, and the build matches the deployed one file for file.
+- `portfolio-sweep.mjs`: 480 of 480.
+- `routes.mjs`: 62 of 63, on both runs. After a forced context loss, the fallback, Try the world again and the recovered world all pass. The one failure is a page error: three.js throws `Cannot read properties of null (reading 'precision')` while React Three Fiber configures a renderer on the lost context. It did not happen on the dev server earlier the same day. Not fixed yet; listed under known limitations in the README.
