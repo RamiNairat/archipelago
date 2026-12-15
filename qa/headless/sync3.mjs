@@ -1,0 +1,20 @@
+import {chromium} from 'playwright';
+import {mkdirSync} from 'node:fs';
+const SHOTS=process.env.SHOTS||'qa/shots';mkdirSync(SHOTS,{recursive:true});
+const ROOM='dev'+Date.now().toString(36),Q=`?debug&fixedstep&nethost=127.0.0.1:1999&room=${ROOM}`;
+const b=await chromium.launch({args:process.env.SOFTWARE_GL?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
+const errs=[];let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
+async function page(){const ctx=await b.newContext({viewport:{width:960,height:560}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('pageerror '+e.message));
+  await p.goto('http://127.0.0.1:4173/'+Q);await p.waitForSelector('.takeoff:not([disabled])',{timeout:600000});return p;}
+const fly=async p=>{await p.click('.takeoff');await p.waitForFunction(()=>window.__net?.status==='online',null,{timeout:60000});};
+const A=await page();await fly(A);const C=await page();
+await A.evaluate(()=>window.__live.force({event:'whale'}));
+await A.waitForFunction(()=>window.__live.event()?.type==='whale',null,{timeout:20000});console.log('whale started',new Date().toISOString());
+await C.waitForTimeout(20000);await fly(C);
+await C.waitForFunction(()=>window.__live.source==='server'&&window.__live.event(),null,{timeout:30000});
+const noteC=await C.waitForSelector('.world-note',{timeout:20000}).then(h=>h.textContent()).catch(()=>null);
+const [ec,ea]=await Promise.all([C.evaluate(()=>{const e=window.__live.event();return {id:e.id,el:e.elapsed,spot:e.p.spot,t:e.t};}),A.evaluate(()=>{const e=window.__live.event();return {id:e.id,el:e.elapsed,spot:e.p.spot};})]);
+ok(ec.id===ea.id&&ec.spot===ea.spot&&Math.abs(ec.el-ea.el)<2,`late joiner lands mid-event (${ec.el.toFixed(1)} s in vs ${ea.el.toFixed(1)} s on A)`);
+ok(ec.t<.85?/Whale sighting/.test(noteC??''):!noteC,`late joiner's note matches progress (${(ec.t*100).toFixed(0)}%: ${noteC})`);
+ok(!errs.length,'no page errors '+errs.slice(0,3).join(' | '));
+console.log(fails?`${fails} FAILED`:'ALL PASSED');await b.close();process.exit(fails?1:0);

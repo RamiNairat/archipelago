@@ -1,0 +1,54 @@
+import {chromium} from 'playwright';
+import {mkdirSync} from 'node:fs';
+const SHOTS=process.env.SHOTS||'qa/shots';mkdirSync(SHOTS,{recursive:true});
+console.log('start',new Date().toISOString());const ROOM='mp'+Date.now().toString(36),Q=`?debug&fixedstep&nethost=127.0.0.1:1999&room=${ROOM}`;
+const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required',...(process.env.SOFTWARE_GL?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[])]});
+const errs=[];let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
+async function page(q=Q){const ctx=await b.newContext({viewport:{width:760,height:470}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('pageerror '+e.message));
+  await p.goto('http://127.0.0.1:4173/'+q);await p.waitForSelector('.takeoff:not([disabled])',{timeout:300000});await css(p);return p;}
+const css=p=>p.addStyleTag({content:'.flight-debug,.pause-card{display:none!important}'});
+const frames=async(p,n)=>{const s=await p.evaluate(()=>window.__frames||0);await p.waitForFunction(t=>(window.__frames||0)>=t,s+n,{timeout:600000,polling:100});};
+const head=p=>p.evaluate(()=>document.querySelector('.header-center')?.textContent);
+const A=await page();console.log('A ready');const B=await page();console.log('B ready');
+ok((await head(B)).includes('PERSONAL AIRSPACE'),'nobody flying: header unchanged ('+await head(B)+')');
+await A.click('.takeoff');await A.waitForFunction(()=>window.__net?.status==='online',null,{timeout:60000});
+await B.reload();await B.waitForSelector('.takeoff:not([disabled])',{timeout:300000});await css(B);await B.waitForTimeout(1500);
+ok(/1 EXPLORER IN THE AIR/.test(await head(B)),'before take-off, the count is peeked ('+await head(B)+')');
+await B.click('.takeoff');await B.waitForFunction(()=>window.__net?.status==='online'&&window.__net.online===2,null,{timeout:60000});
+await A.waitForFunction(()=>window.__net.online===2,null,{timeout:30000});
+ok(true,'both see 2 online: B "'+await head(B)+'"');
+const csA=await A.evaluate(()=>window.__save.get().callsign),csB=await B.evaluate(()=>window.__save.get().callsign);
+ok(csA!==csB&&/^[A-Z]+-\d\d$/.test(csA),`each explorer has their own callsign (${csA}, ${csB})`);
+ok((await B.evaluate(()=>[...window.__net.remotes.values()][0]?.callsign))===csA,'B knows A by callsign');
+// Let B's chase camera settle behind its plane, then pause B and park A's plane in view.
+await frames(B,80);console.log('settled');await B.keyboard.press('p');await A.keyboard.press('p');await frames(B,3);
+const me=await B.evaluate(()=>{const s=window.__flight.current;return {x:s.x,y:s.y,z:s.z};});
+await A.evaluate(m=>{const s=window.__flight.current;Object.assign(s,{x:m.x+7,y:m.y+9,z:m.z-34,heading:.9,bank:.35,pitch:.05});},me);
+await frames(A,3);await frames(B,8);
+const seen=await B.evaluate(()=>{const r=[...window.__net.remotes.values()][0];return r?.shown?{m:r.shown.m,x:r.shown.x,z:r.shown.z}:null;});
+ok(seen?.m==='plane','B renders A as a plane at '+JSON.stringify(seen));
+const tagVis=await B.evaluate(()=>{const t=document.querySelector('.net-tag');return t&&t.style.visibility+' '+t.textContent;});
+ok(tagVis?.startsWith('visible')&&tagVis.includes(csA),'A\'s callsign tag is on screen ('+tagVis+')');
+await B.screenshot({path:`${SHOTS}/mp-plane.png`});
+// A scripted third explorer on foot and one at the helm, in front of B's camera.
+const fake=(cs)=>new Promise(r=>{const ws=new WebSocket(`ws://127.0.0.1:1999/parties/world/${ROOM}`);ws.onopen=()=>{ws.send(JSON.stringify({t:'hello',callsign:cs,color:cs==='WALKER'?'#3a7bd5':'#c94f9a'}));r(ws);};});
+const w=await fake('WALKER'),s=await fake('SAILOR');
+const pose=(x,y,z,m,extra={})=>({m,x,y,z,h:Math.PI,p:0,r:0,v:m==='foot'?4:12,...extra});
+let tick=0;const iv=setInterval(()=>{tick++;
+  w.send(JSON.stringify({t:'pose',pose:pose(me.x-3.5,me.y-1.75,me.z-14+tick*.02,'foot',{px:me.x-14,py:me.y,pz:me.z-22,ph:.6})}));
+  s.send(JSON.stringify({t:'pose',pose:pose(me.x+13,0,me.z-26,'boat',{s:1,r:.3,h:2.3})}));},100);
+await B.waitForFunction(()=>window.__net.online===4,null,{timeout:30000});await frames(B,10);
+const modes=await B.evaluate(()=>[...window.__net.remotes.values()].map(r=>r.callsign+':'+(r.shown?.m??'-')).sort().join(' '));
+ok(modes.includes('WALKER:foot')&&modes.includes('SAILOR:boat'),'foot and boat explorers render: '+modes);
+ok(/4 EXPLORERS ONLINE/.test(await head(B)),'header counts everyone ('+await head(B)+')');
+await B.screenshot({path:`${SHOTS}/mp-mixed.png`});
+clearInterval(iv);w.close();s.close();await A.context().close();
+await B.waitForFunction(()=>window.__net.online===1,null,{timeout:30000});
+ok(await B.evaluate(()=>document.querySelectorAll('.net-tag').length===0),'leavers disappear, tags removed; header: '+await head(B));
+// Offline cases
+const off=await page(Q.replace('nethost=127.0.0.1:1999','net=off'));await off.click('.takeoff');await frames(off,6);
+ok(await off.evaluate(()=>window.__net.status==='off'),'?net=off stays single-player');
+const dead=await page(Q.replace('127.0.0.1:1999','127.0.0.1:9'));await dead.click('.takeoff');await frames(dead,20);
+ok(await dead.evaluate(()=>window.__net.status!=='online'&&window.__travel.mode==='flying'),'unreachable server: game keeps flying ('+await dead.evaluate(()=>window.__net.status)+'), header "'+await head(dead)+'"');
+console.log('page errors:',errs.filter(e=>e.startsWith('pageerror')).join('\n')||'none');
+await b.close();process.exit(fails?1:0);

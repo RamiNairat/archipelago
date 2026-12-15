@@ -1,0 +1,31 @@
+import {chromium} from 'playwright';
+import {mkdirSync} from 'node:fs';
+const SHOTS=process.env.SHOTS||'qa/shots';mkdirSync(SHOTS,{recursive:true});
+const ROOM='dev'+Date.now().toString(36),Q=`?debug&fixedstep&nethost=127.0.0.1:1999&room=${ROOM}`;
+const b=await chromium.launch({args:process.env.SOFTWARE_GL?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
+const errs=[];let fails=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)fails++;};
+async function page(){const ctx=await b.newContext({viewport:{width:960,height:560}});const p=await ctx.newPage();p.on('pageerror',e=>errs.push('pageerror '+e.message));
+  await p.goto('http://127.0.0.1:4173/'+Q);await p.waitForSelector('.takeoff:not([disabled])',{timeout:300000});await p.addStyleTag({content:'.flight-debug{display:none!important}'});return p;}
+const fly=async p=>{await p.click('.takeoff');await p.waitForFunction(()=>window.__net?.status==='online',null,{timeout:60000});};
+const A=await page(),B=await page();await fly(A);await fly(B);
+await A.waitForFunction(()=>window.__net.online===2,null,{timeout:30000});
+const skyA=await A.evaluate(()=>JSON.stringify(window.__live.sky)),skyB=await B.evaluate(()=>JSON.stringify(window.__live.sky));
+ok(skyA===skyB,'both browsers hold the same sky after joining');
+await A.evaluate(()=>window.__live.force({weather:'fog'}));
+await B.waitForFunction(()=>window.__live.sky.weather.type==='fog',null,{timeout:15000});ok(true,'A forces fog: B switches to fog');
+ok(await A.evaluate(()=>window.__live.sky.weather.type==='fog'),'A itself got the fog back from the relay');
+await B.evaluate(()=>window.__live.force({event:'cargo'}));
+const note=await B.waitForSelector('.world-note',{timeout:20000}).then(h=>h.textContent()).catch(()=>null);ok(/WORLD EVENT/.test(note??''),'B shows the world-event note: '+note);await B.screenshot({path:`${SHOTS}/sync-note.png`});
+await A.waitForFunction(()=>window.__live.event()?.type==='cargo',null,{timeout:15000});
+const [ea,eb]=await Promise.all([A.evaluate(()=>{const e=window.__live.event();return {id:e.id,p:e.p,el:e.elapsed,now:window.__live.now()};}),B.evaluate(()=>{const e=window.__live.event();return {id:e.id,p:e.p,el:e.elapsed,now:window.__live.now()};})]);
+ok(ea.id===eb.id&&JSON.stringify(ea.p)===JSON.stringify(eb.p),`B starts a cargo flyover: same event on both (id ${ea.id})`);
+// Same moment → same place: compare where each browser thinks the cargo plane is at one shared timestamp.
+const at=Date.now()+2000;const pos=async p=>p.evaluate(at=>{const e=window.__live.event();const el=(at+window.__live.offset-e.start)/1000;return window.__poses.cargoPose(e,el);},at);
+const [pa,pb]=await Promise.all([pos(A),pos(B)]);const d=Math.hypot(pa.x-pb.x,pa.z-pb.z);ok(d<5,`cargo plane agrees across browsers to ${d.toFixed(2)} m`);
+await B.waitForTimeout(4000);
+const C=await page();await fly(C);await C.waitForFunction(()=>window.__live.source==='server'&&window.__live.event(),null,{timeout:30000});
+const [ec,ea2]=await Promise.all([C.evaluate(()=>{const e=window.__live.event();return {id:e.id,el:e.elapsed,w:window.__live.sky.weather.type};}),A.evaluate(()=>{const e=window.__live.event();return {id:e.id,el:e.elapsed};})]);
+ok(ec.id===ea.id&&Math.abs(ec.el-ea2.el)<2,`late joiner C lands mid-event (${ec.el.toFixed(1)} s in vs A ${ea2.el.toFixed(1)} s) in ${ec.w}`);
+const noteC=await C.waitForSelector('.world-note',{timeout:20000}).then(h=>h.textContent()).catch(()=>null);ok(/Cargo/.test(noteC??''),'late joiner still hears about the event in progress: '+noteC);
+ok(!errs.length,'no page errors '+errs.slice(0,3).join(' | '));
+console.log(fails?`${fails} FAILED`:'ALL PASSED');await b.close();process.exit(fails?1:0);

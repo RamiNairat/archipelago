@@ -1,0 +1,10 @@
+{
+  // Multiplayer relay: a Worker with one Durable Object class (one instance per room).
+  "name": "rami-world",
+  "main": "party/index.ts",
+  "compatibility_date": "2025-09-01",
+  "durable_objects": {
+    "bindings": [{ "name": "World", "class_name": "World" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["World"] }]
+}

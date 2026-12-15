@@ -1,0 +1,9 @@
+# Text files are stored and checked out with LF on every platform (the changelog test compares bytes).
+* text=auto eol=lf
+*.pdf binary
+*.webp binary
+*.webm binary
+*.jpg binary
+*.png binary
+*.mp3 binary
+*.svg text eol=lf

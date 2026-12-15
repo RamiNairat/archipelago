@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rami Nairatt Resume</title>
+<meta name="author" content="Rami Nairatt">
+<meta name="description" content="Resume of Rami Nairatt, Digital Enterprise Management Specialist and Statistics Major at the University of Toronto Mississauga.">
+<!-- Source of public/Rami-Nairatt-Resume-2026.pdf. Rebuild with: node scripts/resume.mjs
+     One page, one column, real text, standard headings: readable by applicant tracking systems.
+     Every fact comes from the previous resume or the portfolio's content module (src/data/content.js). -->
+<style>
+  @page { size: Letter; margin: 0.36in 0.5in; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Calibri, Carlito, Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.2; color: #111; }
+  h1 { font-size: 20pt; letter-spacing: .5px; margin: 0 0 3px; text-align: center; font-weight: 700; }
+  .contact { text-align: center; font-size: 9pt; margin: 0 0 4px; }
+  .contact a { color: #111; text-decoration: none; }
+  h2 { font-size: 10.8pt; text-transform: uppercase; letter-spacing: .8px; margin: 6px 0 2px; padding-bottom: 2px; border-bottom: 1px solid #333; }
+  .row { display: flex; justify-content: space-between; gap: 12px; }
+  .row strong { font-weight: 700; }
+  .row .when { white-space: nowrap; text-align: right; }
+  .sub { display: flex; justify-content: space-between; gap: 12px; font-style: italic; margin-bottom: 1px; }
+  ul { margin: 2px 0 5px; padding-left: 15px; }
+  li { margin: 0 0 1px; }
+  .entry { margin-bottom: 3px; }
+  .skills p { margin: 0 0 2px; }
+  .skills b { font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Rami Nairatt</h1>
+<p class="contact">Mississauga, ON | <a href="mailto:rami.nairatt@gmail.com">rami.nairatt@gmail.com</a> | <a href="https://www.linkedin.com/in/raminairatt/">linkedin.com/in/raminairatt</a> | <a href="https://github.com/RamiNairat">github.com/RamiNairat</a> | <a href="https://rami-portfolio-puce.vercel.app/">rami-portfolio-puce.vercel.app</a></p>
+
+<h2>Education</h2>
+<div class="entry">
+  <div class="row"><span><strong>University of Toronto Mississauga</strong></span><span class="when">Mississauga, ON</span></div>
+  <div class="sub"><span>Honours Bachelor of Arts (HBA), Digital Enterprise Management Specialist, Statistics Major</span><span class="when">Expected August 2028</span></div>
+</div>
+
+<h2>Projects</h2>
+<div class="entry">
+  <div class="row"><span><strong>Meridian</strong> | Retail Intelligence &amp; Inventory Optimization Platform</span><span class="when">Dec 2026 to Present</span></div>
+  <div class="sub"><span>Python, SQL, DuckDB, dbt, FastAPI, React, TypeScript, dynamic programming, MILP</span></div>
+  <ul>
+    <li>Built a retail decision-support platform linking demand forecasts to budget-constrained purchasing decisions, solved with dynamic programming and mixed-integer linear programming, with a validated fallback that never scores below a greedy plan.</li>
+    <li>Engineered a DuckDB analytical warehouse with dbt models and a Power BI ready dimensional model; validated the pipeline on 5,006,880 synthetic daily records.</li>
+    <li>Evaluated forecasting models on 541,909 real UCI Online Retail transaction lines with rolling validation, comparing error and signed bias against simple baselines.</li>
+    <li>Compared optimizer and greedy policies across 64 paired simulation scenarios: the optimizer won 46 with a mean gain of CAD 18.37 (0.0272%), showing why added complexity must be measured against simpler methods. 96 automated tests, 83% coverage.</li>
+  </ul>
+</div>
+<div class="entry">
+  <div class="row"><span><strong>Social Media Analytics Tracker</strong> | Automated Analytics Pipeline &amp; Historical Growth Tracking</span><span class="when">Jan 2026 to Present</span></div>
+  <div class="sub"><span>JavaScript, Node.js, Express, SQLite, SQL, REST APIs</span></div>
+  <ul>
+    <li>Built an automated pipeline that collects hourly follower snapshots across 20+ social media accounts and stores them as historical time-series data.</li>
+    <li>Designed the database schema and REST endpoints, using SQL to calculate growth, leaderboard rankings and historical comparisons.</li>
+  </ul>
+</div>
+<div class="entry">
+  <div class="row"><span><strong>Archipelago</strong> | Multiplayer 3D Portfolio &amp; Flight Simulator</span><span class="when">Sep 2026 to Present</span></div>
+  <div class="sub"><span>TypeScript, React, three.js, React Three Fiber, Cloudflare Workers, WebSockets</span></div>
+  <ul>
+    <li>Built an explorable 3D portfolio with a custom flight model and manual landings, boats, weather, races and delivery missions, plus a WebSocket relay on Cloudflare Durable Objects for rooms of up to 25 players.</li>
+  </ul>
+</div>
+
+<h2>Experience</h2>
+<div class="entry">
+  <div class="row"><span><strong>Sales Representative</strong>, Bell</span><span class="when">Sep 2026 to Present</span></div>
+  <div class="sub"><span>Mississauga, ON</span></div>
+  <ul>
+    <li>Consult customers on mobile devices, wireless plans, accessories and connected technology, recommending solutions based on individual needs and budgets.</li>
+    <li>Perform activations, hardware upgrades, account changes and device setups across the full sales process in a high-volume store.</li>
+  </ul>
+</div>
+<div class="entry">
+  <div class="row"><span><strong>Founder &amp; Operator</strong>, Averis Compliance</span><span class="when">Jan 2026 to Present</span></div>
+  <div class="sub"><span>Mississauga, ON</span></div>
+  <ul>
+    <li>Advised 30+ Amazon sellers on marketplace compliance requirements (CE, FCC, CPC, UN38.3), translating complex regulatory documentation into actionable guidance.</li>
+    <li>Produced compliance guides on certification and listing approval, and audited listings against Amazon policy for account health risks and documentation gaps.</li>
+  </ul>
+</div>
+<div class="entry">
+  <div class="row"><span><strong>Mobile and Smart Living Advisor</strong>, Best Buy</span><span class="when">Jun 2025 to Jan 2026</span></div>
+  <div class="sub"><span>Etobicoke, ON</span></div>
+  <ul>
+    <li>Executed mobile activations, upgrades and device setups across major Canadian carriers, with consistent recognition from management for top activation and sales numbers.</li>
+    <li>Resolved device, account and carrier issues, including data transfers, setup troubleshooting and post-sale support.</li>
+  </ul>
+</div>
+<div class="entry">
+  <div class="row"><span><strong>Web Development Intern</strong>, Candēla</span><span class="when">May 2024 to Aug 2024</span></div>
+  <div class="sub"><span>Mississauga, ON</span></div>
+  <ul>
+    <li>Redesigned and maintained a Shopify e-commerce website, improving layout, navigation and mobile responsiveness, growing site impressions from 90K to 300K.</li>
+    <li>Optimized product pages through theme customization and image compression for faster load times and better site performance.</li>
+  </ul>
+</div>
+
+<h2>Skills</h2>
+<div class="skills">
+  <p><b>Data &amp; analytics:</b> Python, SQL, Excel, data cleaning, data visualization, statistical analysis, demand forecasting, forecast evaluation</p>
+  <p><b>Data engineering:</b> DuckDB, SQLite, dbt, data pipelines, ETL workflows, dimensional modelling, data validation</p>
+  <p><b>Software:</b> JavaScript, TypeScript, React, Node.js, Express, FastAPI, REST APIs, HTML, CSS, Git</p>
+  <p><b>Optimization:</b> dynamic programming, mixed-integer linear programming, inventory simulation, scenario analysis</p>
+  <p><b>Business:</b> Shopify, marketplace operations, e-commerce compliance, digital strategy, business analysis</p>
+</div>
+</body>
+</html>

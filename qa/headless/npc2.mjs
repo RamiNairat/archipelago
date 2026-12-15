@@ -1,0 +1,21 @@
+import {chromium} from 'playwright';
+import {mkdirSync} from 'node:fs';
+const SHOTS=process.env.SHOTS||'qa/shots';mkdirSync(SHOTS,{recursive:true});
+import fs from 'fs';
+const b=await chromium.launch({args:process.env.SOFTWARE_GL?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
+const p=await (await b.newContext({viewport:{width:960,height:560}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error'&&!/TUNNEL|ERR_/.test(m.text()))errs.push(m.text().slice(0,300))});
+await p.goto('http://127.0.0.1:4173/?debug&fixedstep&net=off'+(process.env.Q||''));await p.waitForSelector('.takeoff:not([disabled])',{timeout:400000});
+if(process.env.NIGHT)await p.click('button[aria-label="Switch to night"]');
+await p.evaluate(()=>{window.__npcCull=5000;});
+const want=JSON.parse(process.env.WANT||'{"ramp":"marshal","fisher":"fish","docker":"carry","student-a":"sit","student-b":"chat","mech-a":"work","sitter":"sitEdge","keeper":"inspect"}');
+const pin=()=>p.evaluate(want=>{const L=window.__live;for(const [id,act] of Object.entries(want)){const i=window.__npcs.cast.findIndex(n=>n.id===id);if(i<0)continue;const st=window.__npcs.states[i];
+  const seg=st.plan.segs.find(s=>act==='carry'?s.carry&&s.kind==='walk':s.action===act);if(!seg)continue;const tt=seg.t0+(seg.t1-seg.t0)*.5;const now=L.now()/1000;
+  const cur=((now+st.off-st.lag)%st.plan.total+st.plan.total)%st.plan.total;st.lag+=cur-tt;}},want);
+await pin();await p.waitForTimeout(3000);await pin();await p.waitForTimeout(1500);
+for(const id of Object.keys(want)){await pin();await p.waitForFunction(n=>(window.__frames||0)>n+1,await p.evaluate(()=>window.__frames||0),{timeout:60000,polling:50});
+  const url=await p.evaluate(([id,d,h,yo])=>{const i=window.__npcs.cast.findIndex(n=>n.id===id),s=window.__npcs.states[i];if(i<0)return null;
+    const gl=window.__gl,cam=window.__camera.clone();const a=s.face+yo;cam.position.set(s.x+Math.sin(a)*d,s.y+h,s.z+Math.cos(a)*d);cam.lookAt(s.x,s.y+.8,s.z);cam.fov=40;cam.updateProjectionMatrix();cam.updateMatrixWorld();
+    gl.setRenderTarget(null);gl.render(window.__scene,cam);return gl.domElement.toDataURL('image/png');},[id,+(process.env.D||4.2),+(process.env.H||1.7),+(process.env.YO||.6)]);
+  if(url)fs.writeFileSync(`${SHOTS}/${process.env.TAG||'np'}-${id}.png`,Buffer.from(url.split(',')[1],'base64'));}
+console.log(await p.evaluate(()=>window.__npcs.states.map((s,i)=>window.__npcs.cast[i].id+':'+s.action).join(' ')));
+console.log(errs.slice(0,5));await b.close();

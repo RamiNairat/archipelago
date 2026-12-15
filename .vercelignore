@@ -1,0 +1,14 @@
+node_modules
+dist
+.git
+*.tsbuildinfo
+.wrangler
+.vercel
+.env*
+.dev.vars
+*.log
+private
+.claude
+CLAUDE.md
+Claude outputs
+qa/shots

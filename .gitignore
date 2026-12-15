@@ -1,0 +1,34 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Deploy tooling state (project links, local relay storage)
+.vercel/
+.wrangler/
+
+# Secrets and local environment (wrangler reads .dev.vars for local secrets)
+.env*
+!.env.example
+.dev.vars
+*.local
+
+# Private local files (the original resume backup); never published or committed
+private/
+
+# Local QA output and temporary scripts
+qa/shots/
+qa/headless/_tmp-*
+*.log
+
+# Assistant sessions, handoff notes and working output (kept locally, not published)
+.claude/
+CLAUDE.md
+Claude outputs/
+
+# OS and editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

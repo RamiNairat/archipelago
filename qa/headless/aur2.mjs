@@ -1,0 +1,12 @@
+import {chromium} from 'playwright';
+import {mkdirSync} from 'node:fs';
+const SHOTS=process.env.SHOTS||'qa/shots';mkdirSync(SHOTS,{recursive:true});
+import fs from 'fs';
+const b=await chromium.launch({args:process.env.SOFTWARE_GL?['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]});
+const p=await (await b.newContext({viewport:{width:960,height:560}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('http://127.0.0.1:4173/?debug&fixedstep&net=off');await p.waitForSelector('.takeoff:not([disabled])',{timeout:400000});
+await p.click('button[aria-label="Switch to night"]');
+if(!process.env.OFF)await p.evaluate(()=>{window.__live.force({event:'aurora'});window.__live.sky.event.start=window.__live.now()-80000;});
+await p.waitForTimeout(25000);
+const url=await p.evaluate(([x,y,z,lx,ly,lz])=>{const gl=window.__gl,cam=window.__camera.clone();cam.position.set(x,y,z);cam.lookAt(lx,ly,lz);cam.updateMatrixWorld();gl.setRenderTarget(null);gl.render(window.__scene,cam);return gl.domElement.toDataURL('image/png');},JSON.parse(process.env.CAM||'[0,30,140,0,70,-1000]'));
+fs.writeFileSync('${SHOTS}/'+(process.env.OUT||'aur2')+'.png',Buffer.from(url.split(',')[1],'base64'));console.log(errs);await b.close();

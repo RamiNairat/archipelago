@@ -1,0 +1,8 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "framework": "vite",
+  "redirects": [
+    { "source": "/Rami-Nairatt-Resume.pdf", "destination": "/Rami-Nairatt-Resume-2026.pdf", "permanent": false }
+  ]
+}
