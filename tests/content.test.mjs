@@ -71,6 +71,15 @@ test('projects: Meridian, Archipelago, then the tracker, each complete', () => {
   assert.match(t.sample.label, /illustrative/i, 'the sample query is labelled illustrative');
 });
 
+test('Meridian links the public demo and source from the shared project record', () => {
+  const p = PROJECTS.find(project => project.id === 'meridian');
+  assert.equal(LINKS.demos[p.links.demo], 'https://meridian-rami.vercel.app/');
+  assert.equal(LINKS.repos[p.links.repo], 'https://github.com/RamiNairat/meridian');
+  assert.match(p.summary, /live Python engine.*forecast.*optimiz/);
+  assert.doesNotMatch(JSON.stringify(p), /runs locally|local.only|not yet verified|no public demo/i);
+  assert.ok(p.metrics.some(m => m.value === '147' && /Python tests/.test(m.label)));
+});
+
 test('Meridian: the headline finding matches the saved research run, and is framed as synthetic', () => {
   const d = MERIDIAN_PAIRED, mean = d.reduce((a, b) => a + b, 0) / d.length;
   assert.equal(d.length, 64);
@@ -80,7 +89,7 @@ test('Meridian: the headline finding matches the saved research run, and is fram
   for (const fig of ['5,006,880', '541,909', '64', '96', '83%', '46', '18.37', '0.0272%', '256', '768']) assert.ok(text.includes(fig), `Meridian mentions ${fig}`);
   assert.match(m.finding.caveat, /synthetic/i); assert.match(m.finding.caveat, /not realized revenue/i);
   assert.ok(m.limitations.some(l => /Power BI Desktop report has not been built/.test(l)), 'no finished Power BI dashboard is claimed');
-  assert.doesNotMatch(text, /V2\.2/, 'nothing from an unreleased version');
+  assert.doesNotMatch(text, /V2\.2/, 'keep the study description independent of release names');
 });
 
 test('experience keeps every documented role and accomplishment', () => {

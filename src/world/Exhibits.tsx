@@ -5,7 +5,7 @@ import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { EXHIBITS, EXHIBIT_RADIUS } from './exhibitSites.js';
-import { PROJECTS } from '../data/content.js';
+import { PROJECTS, demoUrl } from '../data/portfolio';
 import { extraInteractions } from '../traversal/traversal';
 import { environment } from './environment';
 import { terrainHeight } from './layout';
@@ -49,6 +49,10 @@ function standTexture(e: typeof EXHIBITS[number]) {
       x.fillStyle = '#4f6457'; x.font = `400 16px ${F}`; wrap(x, m.label, w - 22).slice(0, 3).forEach((l, k) => x.fillText(l, mx, y + 68 + k * 21));
     });
     x.fillStyle = '#284b3d'; x.fillRect(48, 448, 230, 40); x.fillStyle = '#f2f3de'; x.font = `500 18px ${F}`; x.fillText('Press E to explore', 64, 474);
+    if (demoUrl(p)) {
+      x.fillStyle = e.accent; x.font = `600 18px ${F}`;
+      x.textAlign = 'right'; x.fillText('LIVE DEMO', 720, 474); x.textAlign = 'left';
+    }
     tex.needsUpdate = true;
   };
   draw(); document.fonts?.ready.then(draw).catch(() => { });

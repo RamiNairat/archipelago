@@ -12,8 +12,8 @@ export const LINKS = {
   resume: '/Rami-Nairatt-Resume-2026.pdf',
   /** Public source repositories. The tracker is not public yet. */
   repos: { meridian: 'https://github.com/RamiNairat/meridian', archipelago: 'https://github.com/RamiNairat/archipelago', tracker: null },
-  /** Hosted demos. Archipelago is this site; Meridian runs locally only. */
-  demos: { meridian: null, tracker: null },
+  /** Public demos for projects hosted outside this portfolio. */
+  demos: { meridian: 'https://meridian-rami.vercel.app/', tracker: null },
 };
 
 export const PROFILE = {
@@ -54,7 +54,7 @@ export const ABOUT = {
 
 /* ---------------------------------------------------------------- projects */
 // Three case studies. Every figure below comes from the project's own saved results:
-// Meridian from its V2.1 release files (RELIABILITY.md, BENCHMARKS.md, docs/VALIDATION.md, results/v21),
+// Meridian from its V2.1 study (RELIABILITY.md, BENCHMARKS.md, results/v21) and hosted release 521fdf7,
 // Archipelago from this repository, the tracker from Rami's own description of it.
 
 /** Optimizer minus greedy contribution (CAD) for each of the 64 paired trials of Meridian's strict research run
@@ -79,14 +79,14 @@ export const PROJECTS = [
     subtitle: 'Retail Intelligence & Inventory Optimization Platform',
     dates: 'Dec 2026 to Present',
     kind: 'Decision support · Data engineering · Optimization',
-    summary: 'Meridian is a retail decision-support platform that combines demand forecasting, inventory optimization and business intelligence to help evaluate purchasing decisions under limited budgets and uncertain demand.',
+    summary: 'Meridian’s live Python engine forecasts demand and optimizes purchase orders. Cut the budget from CAD 360 to CAD 240 to see which packs it drops.',
     question: 'A buyer has CAD 15,000 for next week and 120 store and product lines competing for it. Which packs should arrive, and is a sophisticated optimizer actually better than a simple rule?',
     why: 'Most inventory dashboards stop at reporting. I wanted to follow a decision all the way through: from raw sales, to a forecast with honest uncertainty, to a budget-constrained order, to a replay that shows what that order would have done.',
     metrics: [
       { value: '5,006,880', label: 'synthetic warehouse rows in the scale test' },
       { value: '541,909', label: 'real transaction lines in the UCI forecasting study' },
       { value: '64', label: 'paired simulation scenarios' },
-      { value: '96', label: 'passing Python tests, 83% combined coverage' },
+      { value: '147', label: 'passing Python tests, 83% combined coverage' },
     ],
     approach: [
       { title: 'Ingest and validate', text: 'Python loads sales, stock and supplier data, types and validates every column, and a rejected file leaves the last good data in place. Staging lands in Parquet and a DuckDB analytical warehouse, with dbt models and tests on top.' },
@@ -97,8 +97,8 @@ export const PROJECTS = [
     architecture: ['Retail data ingestion', 'Data validation', 'DuckDB warehouse', 'Forecasting', 'Constrained optimization', 'Decision dashboard'],
     finding: {
       title: 'The optimizer won, by very little',
-      text: 'Across 64 paired synthetic scenarios, the optimizer beat the greedy strategy in 46 and lost in 18. The average contribution improvement was CAD 18.37, about 0.0272% of a greedy average near CAD 67,445, with an approximate paired 95% interval of CAD 5.59 to 31.14.',
-      why: 'The interval excludes zero, so the difference is real within the simulation, but it is economically tiny. The honest conclusion is that complex optimization has to be measured against a simpler baseline before it earns its extra compute and complexity.',
+      text: 'In 64 paired scenarios for a simulated three-store retailer, the optimizer beat the greedy strategy 46 times and lost 18 times. The average contribution improvement was CAD 18.37, about 0.0272% of a greedy average near CAD 67,445, with an approximate paired 95% interval of CAD 5.59 to 31.14.',
+      why: 'The gain was small and depended on the simulation. In a separate order review study, the optimizer averaged CAD 0.85 less contribution than greedy across 78 eligible synthetic histories.',
       caveat: 'Retailer purchasing outcomes are synthetic. They are not realized revenue, verified savings or deployed business impact. The UCI study uses real historical transactions and is separate from the purchasing simulation.',
     },
     decisions: [
@@ -112,14 +112,14 @@ export const PROJECTS = [
       { label: 'Decision ledger', value: '768 weekly records across three execution modes on the same 64 paths' },
       { label: 'Warehouse scale test', value: '5,006,880 synthetic daily rows, reconciled between releases with matching input hashes' },
       { label: 'Forecasting study', value: 'UCI Online Retail: 541,909 lines reconciled to sales, returns, non-product codes and invalid prices' },
-      { label: 'Testing', value: '96 Python tests passing, 83% branch-aware combined coverage, 99% for the solver' },
+      { label: 'Testing', value: '147 Python tests passed on the hosted release, up from 96 in the original study. Branch-aware coverage was 83%.' },
       { label: 'Reporting', value: 'dbt transformations and a Power BI ready star schema (eight Parquet tables and DAX measures)' },
     ],
     stack: ['Python', 'SQL', 'DuckDB', 'dbt', 'FastAPI', 'React', 'TypeScript', 'Dynamic programming', 'MILP', 'Gradient boosting'],
     limitations: [
       'The three-store Toronto retailer and every CAD outcome are simulated.',
       'A Power BI ready data model and measures exist. A finished Power BI Desktop report has not been built or validated.',
-      'Docker execution and hosted CI are configured but not yet verified. Meridian currently runs locally.',
+      'The public demo uses synthetic purchasing data. Private file imports are available only in the workstation version.',
     ],
     links: { repo: 'meridian', demo: 'meridian' },
     screens: [

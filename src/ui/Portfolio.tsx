@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowUpRight, Download, X, Mail, ArrowLeft, ArrowRight, Volume2, VolumeX, Plane, Github, Linkedin, Play, Info } from 'lucide-react';
-import { destinations, EXPERIENCE, SKILLS, LINKS, PROFILE, EDUCATION, ABOUT, PROJECTS, MERIDIAN_PAIRED, repoUrl, type DestinationId, type Project, type ProjectId } from '../data/portfolio';
+import { destinations, EXPERIENCE, SKILLS, LINKS, PROFILE, EDUCATION, ABOUT, PROJECTS, MERIDIAN_PAIRED, repoUrl, demoUrl, type DestinationId, type Project, type ProjectId } from '../data/portfolio';
 import { GAMEPLAY } from '../data/gameplay';
 import '../portfolio.css';
 
@@ -128,7 +128,8 @@ function Flow({ steps, label }: { steps: string[]; label: string }) {
 }
 
 function CaseStudy({ p, ctx }: { p: Project; ctx: Ctx }) {
-  const repo = repoUrl(p), dialog = ctx.mode === 'dialog';
+  const repo = repoUrl(p), demo = demoUrl(p), dialog = ctx.mode === 'dialog';
+  const source = repo && <a href={repo} {...ext}><Github size={16} aria-hidden="true" />{demo ? 'GitHub' : 'View source'}<span className="sr-only"> (opens in a new tab)</span></a>;
   const H = dialog ? 'h3' : 'h3';
   return <article className={`case case-${p.id}`} id={`project-${p.id}`} aria-labelledby={`title-${p.id}`}>
     <header className="case-head">
@@ -137,6 +138,10 @@ function CaseStudy({ p, ctx }: { p: Project; ctx: Ctx }) {
       <p className="case-subtitle">{p.subtitle}</p>
     </header>
     <p className="case-summary">{p.summary}</p>
+    {demo && <div className="case-actions">
+      <a href={demo} {...ext} className="primary">Launch {p.title}<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
+      {source}
+    </div>}
     <dl className="case-metrics">{p.metrics.map(m => <div key={m.label}><dt>{m.label}</dt><dd>{m.value}</dd></div>)}</dl>
 
     {p.id === 'meridian' && <Gallery shots={p.screens} label="Meridian screenshots" />}
@@ -179,13 +184,12 @@ function CaseStudy({ p, ctx }: { p: Project; ctx: Ctx }) {
 
     <div className="case-foot">
       <Tags items={p.stack} label={`${p.title} technology`} />
-      <div className="case-actions">
+      {!demo && <div className="case-actions">
         {p.id === 'archipelago' && ctx.world?.available && ctx.world.onLaunch && <button className="primary" onClick={ctx.world.onLaunch}><Plane size={16} aria-hidden="true" />Launch interactive world</button>}
         {p.id === 'archipelago' && dialog && <span className="here-note">You are flying in it right now.</span>}
         {p.id === 'archipelago' && !dialog && <a href="#gameplay" onClick={e => { e.preventDefault(); document.getElementById('gameplay')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}><Play size={16} aria-hidden="true" />View gameplay</a>}
-        {repo ? <a href={repo} {...ext}><Github size={16} aria-hidden="true" />View source<span className="sr-only"> (opens in a new tab)</span></a>
-          : <a href={`mailto:${LINKS.email}?subject=${encodeURIComponent(p.title)}`}><Mail size={16} aria-hidden="true" />Ask me about {p.id === 'tracker' ? 'the tracker' : p.title}</a>}
-      </div>
+        {source || <a href={`mailto:${LINKS.email}?subject=${encodeURIComponent(p.title)}`}><Mail size={16} aria-hidden="true" />Ask me about {p.id === 'tracker' ? 'the tracker' : p.title}</a>}
+      </div>}
       {!repo && <p className="small muted">{p.id === 'archipelago' ? 'The source is not public yet.' : 'The source repository is not public yet. I am happy to walk through the code.'}</p>}
     </div>
   </article>;

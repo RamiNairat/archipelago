@@ -172,8 +172,11 @@
 .detail-list dd{margin:0;color:#1f3b35}
 .case-foot{margin-top:26px}
 .case-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
-.case-actions a,.case-actions button:not(.primary){display:inline-flex;align-items:center;gap:9px;font-size:14px;background:none;padding:6px 0}
+.case-actions a:not(.primary),.case-actions button:not(.primary){display:inline-flex;align-items:center;gap:9px;font-size:14px;background:none;padding:6px 0}
 .case-actions .primary{padding:14px 20px}
+.case-meridian .case-actions{margin-top:18px;gap:10px 20px}
+.case-meridian .case-actions a{min-height:44px}
+.case-meridian .case-actions .primary{gap:9px;padding:12px 16px}
 .here-note{font-size:13px;color:#55685a}
 .case-foot .small{margin:12px 0 0}
 
@@ -221,6 +224,7 @@
   .glance{padding:20px}
   .glance dl{grid-template-columns:1fr}
   .case{margin-top:40px;padding-top:34px}
+  .portfolio .case-meridian{scroll-margin-top:120px}
   .case-why{grid-template-columns:1fr}
   .case-metrics{grid-template-columns:1fr 1fr}
   .case-metrics>div{border-right:0;margin-right:0;padding-right:10px}

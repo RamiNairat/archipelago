@@ -164,7 +164,7 @@ To run the browser QA: `npm i -D playwright`, `npx playwright install chromium f
 - **Context loss logs an error:** when the WebGL context is lost, the world falls back to the portfolio, offers Try the world again and recovers as intended. In the production build, three.js also logs one uncaught error while the canvas is handed over (React Three Fiber builds a renderer on the lost context). Visitors aren't affected, but `routes.mjs` counts it as a failure.
 - **Flaky start-up in QA:** `missions.mjs` and `race-solo.mjs` have each failed once at start-up and passed on the rerun; the cause isn't known.
 - **QA setup:** the scripts need Playwright installed separately, and some were written on Linux, so expect small path fixes.
-- **Source links:** Meridian ([RamiNairat/meridian](https://github.com/RamiNairat/meridian)) and Archipelago are public; the tracker repository is not, so its case study offers a walkthrough instead of a link. Repository and demo URLs live in `LINKS` in `content.js`. Meridian's data is synthetic, and that's stated on its page.
+- **Source links:** Meridian ([live demo](https://meridian-rami.vercel.app/) · [source](https://github.com/RamiNairat/meridian)) and Archipelago are public; the tracker repository is not, so its case study offers a walkthrough instead of a link. Repository and demo URLs live in `LINKS` in `content.js`. Meridian runs its Python forecasting and optimization engine on Vercel. Its purchasing scenarios use synthetic data.
 
 ## Deploy
 
